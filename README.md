@@ -1,99 +1,66 @@
-hic_down
-===========================================
-Purpose
-------------------------------------------------------------------------------
-some tools for hic downstream analysis:  
-(1)loop analysis  
-(2)tad analysis  
-(3)difference loop  
-(4)difference tad  
-(5)compartment analysis  
-(6)show result above with coolbox
+# hic_down
 
-Requirements
--------------------------------------------------------------------
-The envoriment which you need is python=3.7, configparser, hicexplorer，numpy and cooler. You can get it from conda by the command of  
-python: conda install python=3.7  
-configparser: conda install -c anaconda configparser  
-hicexplorer: conda install hicexplorer -c bioconda -c conda-forge  
-numpy:  conda install -c anaconda numpy  
-cooler: conda install -c bioconda cooler  
-What 's more, you need   
-juicertools: which can get from [https://github.com/aidenlab/juicer/wiki/Download,](https://github.com/aidenlab/juicer/wiki/Download,)
- if you want to analysis loop from pairsfile.  
-Also, if you want show the result with coolbox ,you should get it from the site https://github.com/GangCaoLab/CoolBox.  
- 
-Quick Start
-----------------------------------------------------------------------------------------
+[![Documentation Status](https://readthedocs.org/projects/hic-down/badge/?version=latest)](https://hic-down.readthedocs.io/en/latest/?badge=latest)
 
-```Shell,default
-# First you should get the package from git
-$ git clone https://github.com/ilead-cong/hic-down.git
+Tools for Hi-C downstream analysis: loops, TADs, differential loops/TADs and
+compartments — with ready-made tracks for
+[CoolBox](https://github.com/GangCaoLab/CoolBox) visualization.
 
-# It is best for you to put the this package and result-dlohic in the same directory
-# This will make it easier to edit configuration files
-$ls
-result-dlohic hic_down
+## Features
 
-# You can get help documentation by run "-h" or "--help"
-$python hic_down/run.py -h
-the version of hic_down is : 0.0.1. The envoriment which you need is python=3.7, configparser, hicexplorer，numpy and cooler. 
-You can get it from conda by the command ofpython: conda install python=3.7, 
-configparser: conda install -c anaconda configparser, 
-hicexplorer: conda install hicexplorer -c bioconda -c conda-forge,
-numpy:  conda install -c anaconda numpy,  
-cooler: conda install -c bioconda cooler.
-What 's more, you need juicertools which can get from
-https://github.com/aidenlab/juicer/wiki/Download, if you want to analysis loop from pairsfile.
-    -h or --help 
-            get this dictionary
-    -c or --config
-            generate config.ini(what 's more, you are best to generate the config.ini in the directory of dlohic result, 
-            then you can get a rignt config.ini for running with the commonly used default parameters)
-    --FindTADs
-            Using HiCExplorer hicFindTADs to find TAD
-    --DiffTADs
-            Using HiCExplorer hicDifferentialTAD to find different TAD
-    --FindLoops
-            Using juicertools hiccups to find loops
-    --DiffLoops
-            Using juicertools hiccupsdiff to find different loops
-    --FindCompartment
-            Using HiCExplorer hicPCA to find compartment
-    --CoolBox  
-            generate inputdata for coolbox
+- **Loop analysis** — chromatin loops per sample (Juicer tools `hiccups`) and
+  differential loops between samples (`hiccupsdiff`)
+- **TAD analysis** — TADs per sample (HiCExplorer `hicFindTADs`) and
+  differential TADs (`hicDifferentialTAD`)
+- **Compartment analysis** — A/B compartments per sample (HiCExplorer `hicPCA`)
+- **Visualization** — collects every track for
+  [CoolBox](https://github.com/GangCaoLab/CoolBox)
 
-# Second you need to genarate a config file
-$python hic_down/run.py --config
+## Requirements
 
-# Third you need to modify and check the parameters
-$vim config config_hic-down.ini
+Python 3.7 with `configparser`, `numpy`,
+[HiCExplorer](https://hicexplorer.readthedocs.io/) and
+[cooler](https://github.com/open2c/cooler); Java for Juicer tools (a
+`juicer_tools_1.22.01.jar` is bundled). See
+[Installation](https://hic-down.readthedocs.io/en/latest/installation.html)
+for details.
 
-# Finally you can use "python hic_down/run.py --option" to start analysis
-$python hic_down/run.py --FindTADs 
+## Quick Start
 
+```bash
+# keep the repository next to your dlohic result directory
+git clone https://github.com/ilead-cong/hic_down.git
+ls
+# hic_down  result
+
+# generate the configuration file in the working directory
+python hic_down/run.py --config
+
+# review the parameters
+vim config_hic-down.ini
+
+# run an analysis step
+python hic_down/run.py --FindTADs
 ```
-Visualization
-----------------------------------------------------------------------------------------
-You can use [CoolBox](https://github.com/GangCaoLab/CoolBox) to visualize data in 06-CoolBox/ like this：
-```
-import os
-import coolbox
-from coolbox.api import *
-coolbox.__version__
 
-os.chdir("/public/home/hzheng/my_software/result_down")
-print(f"Current working directory: {os.path.abspath(os.curdir)}")
+Each step reads all samples from the input directory named in the config and
+writes its results to `result_down/`. The full walkthrough — input layout,
+every option and the complete config reference — is in the
+[Quick Start](https://hic-down.readthedocs.io/en/latest/quickstart.html).
 
-with TrackHeight(2):
-    frame = Cool(f"06-CoolBox/mcool/M5_sample1.mcool", style='window', color_bar='vertical',depth_ratio=0.5,resolution=25000) + Title("mcool") + TrackHeight(5) + \
-        TADCoverage(f"06-CoolBox/TAD/M5_sample1_domains.bed", border_only=True, alpha=1) + \
-        Arcs(f"06-CoolBox/Loop/M5_sample1_loops.bedpe", line_width=2) + Inverted() +TrackHeight(2) + \
-        InsuScore(f"06-CoolBox/mcool/M5_sample1.mcool", window_size=30)+ TrackHeight(2) + Title("Insulation score") + \
-        ABCompartment(f"06-CoolBox/Compartment/M5_sample1_pca1.bigwig" ,num_bins = 5000,color= 'lightcoral',threshold = 0,threshold_color= 'lightskyblue',orientation='inverted') + Title("compartment")
-        
-frame = XAxis() + frame + XAxis()
-frame.properties['width'] = 20
-frame.plot("chr1:165000000-170000000") 
+## Visualization
+
+`--CoolBox` collects every track under `result_down/06-CoolBox/` and copies
+`CoolBox.ipynb` into `result_down/`:
+
+![coolbox visualization](img/coolbox.png)
+
+## Documentation
+
+Full documentation: **<https://hic-down.readthedocs.io/>**
+
+## Help
+
+```bash
+python hic_down/run.py -h
 ```
-![coolbox visualization](https://github.com/zhenghu159/hic_down/blob/main/img/coolbox.png)

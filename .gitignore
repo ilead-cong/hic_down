@@ -1,0 +1,4 @@
+docs/_build/
+.venv-docs/
+.superpowers/
+__pycache__/
